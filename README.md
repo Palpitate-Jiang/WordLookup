@@ -21,7 +21,7 @@ macOS 全局划词工具。选中任意文字 → **⌥⌘D**（或右键 → �
 要求：macOS 11+，已安装 Xcode Command Line Tools（`swiftc`）。
 
 ```bash
-git clone <this-repo> WordLookup
+git clone https://github.com/Palpitate-Jiang/WordLookup.git
 cd WordLookup
 ./build.sh
 ```
