@@ -16,3 +16,8 @@ config.json
 
 # Logs
 *.log
+
+# Release artifacts
+*.zip
+*.sha256
+dist/

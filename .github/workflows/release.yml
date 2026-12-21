@@ -1,0 +1,45 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build universal app bundle
+        run: PACKAGE=1 ./build.sh
+
+      - name: Package zip
+        id: pack
+        run: |
+          set -euo pipefail
+          VERSION="${GITHUB_REF_NAME#v}"
+          [ -n "$VERSION" ] || VERSION="0.0.0"
+          ZIP="WordLookup-${VERSION}-macOS-universal.zip"
+          ditto -c -k --sequesterRsrc --keepParent build/WordLookup.app "$ZIP"
+          shasum -a 256 "$ZIP" > "${ZIP}.sha256"
+          echo "zip=$ZIP" >> "$GITHUB_OUTPUT"
+          ls -lh "$ZIP"
+          cat "${ZIP}.sha256"
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ZIP="${{ steps.pack.outputs.zip }}"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$ZIP" "${ZIP}.sha256" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$ZIP" "${ZIP}.sha256" \
+              --title "WordLookup ${GITHUB_REF_NAME}" \
+              --generate-notes
+          fi

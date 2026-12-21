@@ -16,7 +16,18 @@ macOS 全局划词工具。选中任意文字 → **⌥⌘D**（或右键 → �
 | AI 语境解释 | 流式输出，说明词在 AI / 互联网技术语境中的含义、机制与易混概念，带本地缓存 |
 | 追问 | 面板底部输入框，针对当前内容追问；地球图标切换联网检索，回答附引用来源 |
 
-## 构建与安装
+## 下载安装（Release）
+
+到 [Releases](https://github.com/Palpitate-Jiang/WordLookup/releases) 下载 `WordLookup-<版本>-macOS-universal.zip`（Apple Silicon 与 Intel 通用，要求 macOS 11+），解压后把 `WordLookup.app` 拖进「应用程序」：
+
+```bash
+xattr -dr com.apple.quarantine /Applications/WordLookup.app
+open /Applications/WordLookup.app
+```
+
+包为 ad-hoc 签名、未经 Apple 公证，首次打开若提示「无法验证开发者」，右键 → 打开，或执行上面那行 `xattr` 去掉隔离标记。
+
+## 从源码构建
 
 要求：macOS 11+，已安装 Xcode Command Line Tools（`swiftc`）。
 
@@ -28,6 +39,17 @@ cd WordLookup
 
 `build.sh` 会编译单个 Swift 源文件、组装 `WordLookup.app` 并安装到 `~/Applications/WordLookup.app`。
 如果本机钥匙串里有名为 `WordLookup Local` 的代码签名证书，会用它签名（重编译后权限与钥匙串授权更稳定）；没有则退化为 ad-hoc 签名。
+
+发布打包（与 Release 附件一致：通用二进制 + ad-hoc 签名，只产出 `build/WordLookup.app`，不安装）：
+
+```bash
+PACKAGE=1 ./build.sh
+zip -r WordLookup-1.0.0-macOS-universal.zip build/WordLookup.app
+# 推荐用 ditto 打包，保留资源分叉与扩展属性（CI 里就是这么打的）
+ditto -c -k --sequesterRsrc --keepParent build/WordLookup.app WordLookup-1.0.0-macOS-universal.zip
+```
+
+推 `v*` 标签时 GitHub Actions（`.github/workflows/release.yml`）会自动构建并创建 Release 附件。
 
 首次使用需要授权：
 
