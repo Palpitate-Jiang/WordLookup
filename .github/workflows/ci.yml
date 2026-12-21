@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  typecheck:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Typecheck Swift source
+        run: |
+          swiftc -O -swift-version 5 \
+            -framework Cocoa -framework AVFoundation -framework Security -framework Vision \
+            -typecheck src/main.swift
+      - name: Scan for committed secrets or private endpoints
+        run: |
+          set -e
+          if grep -rnE '(sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY)' \
+               --exclude-dir=.git --exclude-dir=build . ; then
+            echo "Found potential secret" >&2
+            exit 1
+          fi
+          if grep -rnE '(apihub\.agnes|api\.agnes|platform\.agnes)' \
+               --exclude-dir=.git --exclude-dir=build . ; then
+            echo "Found hardcoded private endpoint" >&2
+            exit 1
+          fi

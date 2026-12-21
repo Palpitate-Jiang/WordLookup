@@ -1,0 +1,7 @@
+{
+  "baseURL": "https://your-endpoint.example/v1",
+  "model": "your-chat-model",
+  "visionModel": "your-vision-model",
+  "imageModel": "your-image-model",
+  "videoModel": "your-video-model"
+}

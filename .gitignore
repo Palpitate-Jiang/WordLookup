@@ -1,0 +1,18 @@
+# macOS
+.DS_Store
+
+# Build output
+build/
+*.app/
+
+# Local configs / secrets (never commit)
+config.json
+.env
+.env.*
+*.key
+*.p12
+*.pem
+*.cer
+
+# Logs
+*.log
